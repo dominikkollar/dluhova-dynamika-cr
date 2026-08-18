@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dluhová dynamika ČR — kalkulačka</title>
+<meta name="description" content="Interaktivní kalkulačka dluhové dynamiky České republiky: kdy růst HDP dokáže snižovat poměr dluhu k HDP, rozklad na sněhovou kouli a primární saldo, absolutní čísla v mld. Kč.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f2;
+  --card:#ffffff;
+  --ink:#131c26;
+  --ink-soft:#4d5a68;
+  --ink-faint:#8b96a1;
+  --line:#d9ddd8;
+  --navy:#1d3a5f;
+  --navy-soft:rgba(29,58,95,0.10);
+  --red:#b8342c;
+  --red-soft:rgba(184,52,44,0.12);
+  --green:#2c6e49;
+  --green-soft:rgba(44,110,73,0.12);
+  --amber:#a06a12;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+
+header{border-bottom:3px double var(--navy);padding:44px 0 28px}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--navy);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+h1{
+  font-family:'Spectral',serif;font-weight:600;font-size:clamp(28px,5vw,42px);
+  line-height:1.15;letter-spacing:-0.01em;max-width:640px;
+}
+.lede{margin-top:14px;max-width:600px;color:var(--ink-soft);font-size:16px}
+.lede .eq{font-family:var(--mono);font-size:14px;background:var(--card);border:1px solid var(--line);padding:1px 7px;border-radius:3px;white-space:nowrap}
+
+main{padding:36px 0 20px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 22px 18px}
+.panel h2{
+  font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--ink-faint);margin-bottom:18px;
+}
+
+.ctl{margin-bottom:18px}
+.ctl:last-child{margin-bottom:6px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:10px}
+.ctl-head label{font-size:14px;color:var(--ink-soft)}
+.ctl-head output{font-family:var(--mono);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--navy);border:3px solid var(--card);box-shadow:0 0 0 1px var(--navy);margin-top:-7px;
+}
+input[type=range]::-moz-range-thumb{
+  width:12px;height:12px;border-radius:50%;background:var(--navy);
+  border:3px solid var(--card);box-shadow:0 0 0 1px var(--navy);
+}
+input[type=range]:focus-visible{outline:2px solid var(--navy);outline-offset:4px;border-radius:4px}
+.ctl-note{font-size:11.5px;color:var(--ink-faint);margin-top:4px}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.presets button{
+  font-family:var(--mono);font-size:12px;padding:7px 12px;
+  background:var(--paper);border:1px solid var(--line);border-radius:4px;
+  color:var(--ink-soft);cursor:pointer;transition:border-color .15s,color .15s;
+}
+.presets button:hover{border-color:var(--navy);color:var(--navy)}
+.presets button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+
+.verdict{
+  border:1px solid var(--line);border-left:5px solid var(--ink-faint);
+  border-radius:6px;background:var(--card);padding:18px 22px;margin-bottom:20px;
+  display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;
+}
+.verdict.down{border-left-color:var(--green)}
+.verdict.up{border-left-color:var(--red)}
+.verdict.flat{border-left-color:var(--amber)}
+.verdict-word{font-family:'Spectral',serif;font-weight:600;font-size:26px;line-height:1.2}
+.verdict.down .verdict-word{color:var(--green)}
+.verdict.up .verdict-word{color:var(--red)}
+.verdict.flat .verdict-word{color:var(--amber)}
+.verdict-why{color:var(--ink-soft);font-size:14px}
+.verdict-why b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.stat.abs{border-top:2px solid var(--navy-soft)}
+.stat dt{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+.stat dd{font-family:var(--mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat dd small{font-size:13px;color:var(--ink-faint);font-weight:400}
+
+.chart-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 20px 14px;margin-bottom:20px}
+.chart-panel:last-child{margin-bottom:0}
+.chart-panel h3{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0.08em;color:var(--ink-faint);margin-bottom:12px;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--ink-soft);margin-bottom:10px}
+.legend span{display:flex;align-items:center;gap:7px}
+.sw{width:16px;height:0;border-top:3px solid var(--navy)}
+.sw.dash{border-top:2px dashed var(--ink-faint)}
+.sw.box{width:12px;height:12px;border-radius:2px;border-top:none}
+.sw.box.snowball{background:var(--red)}
+.sw.box.primary{background:var(--navy)}
+.chart-box{position:relative;width:100%;height:320px}
+.chart-box.small{height:220px}
+@media(max-width:560px){.chart-box{height:260px}.chart-box.small{height:200px}}
+
+.theory{margin-top:8px}
+.theory summary{
+  cursor:pointer;list-style:none;font-family:'Spectral',serif;font-weight:600;font-size:20px;
+  padding:4px 0 14px;display:flex;align-items:center;gap:10px;
+}
+.theory summary::-webkit-details-marker{display:none}
+.theory summary::before{content:"▸";font-family:var(--mono);font-size:15px;color:var(--navy);transition:transform .15s}
+.theory[open] summary::before{transform:rotate(90deg)}
+.theory-body{padding-bottom:8px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px;margin-bottom:16px}
+.tcard h4{font-family:var(--mono);font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);margin-bottom:10px}
+.tcard p{color:var(--ink-soft);font-size:14.5px;margin-bottom:10px}
+.tcard p:last-child{margin-bottom:0}
+.formula{
+  font-family:var(--mono);font-size:15px;background:var(--paper);border:1px solid var(--line);
+  border-radius:5px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap;
+}
+.formula .k{color:var(--navy);font-weight:500}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.tgrid{grid-template-columns:1fr}}
+.term{border-left:3px solid var(--line);padding-left:12px}
+.term b{font-family:var(--mono);color:var(--ink);display:block;margin-bottom:2px}
+.term span{font-size:13.5px;color:var(--ink-soft)}
+
+footer{
+  margin-top:44px;border-top:1px solid var(--line);padding:22px 0 40px;
+  font-size:13px;color:var(--ink-faint);
+}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+footer a{color:var(--ink-soft)}
+@media(prefers-reduced-motion:no-preference){
+  .verdict-word{transition:color .25s}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Veřejné finance · Česká republika · model</p>
+    <h1>Kdy růst ekonomiky začne snižovat dluh?</h1>
+    <p class="lede">Kalkulačka dluhové dynamiky podle rekurze <span class="eq">d&#8202;=&#8202;d&#183;(1+i)/(1+g)&#8202;+&#8202;ps</span> — poměr dluhu k&nbsp;HDP jako funkce úrokové sazby, primárního salda a&nbsp;nominálního růstu. Výchozí hodnoty odpovídají odhadovanému stavu ČR v&nbsp;roce 2026.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="grid">
+
+      <aside class="panel" aria-label="Vstupní parametry">
+        <h2>Parametry</h2>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="rate">Implicitní úrok z dluhu</label><output id="rate-out">2,9&nbsp;%</output></div>
+          <input type="range" id="rate" min="1" max="7" step="0.1" value="2.9">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="pd">Primární deficit (%&nbsp;HDP)</label><output id="pd-out">1,0&nbsp;%</output></div>
+          <input type="range" id="pd" min="-2" max="4" step="0.1" value="1.0">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="growth">Reálný růst HDP</label><output id="growth-out">2,0&nbsp;%</output></div>
+          <input type="range" id="growth" min="-2" max="7" step="0.1" value="2.0">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="infl">Inflace (deflátor HDP)</label><output id="infl-out">2,5&nbsp;%</output></div>
+          <input type="range" id="infl" min="0" max="6" step="0.1" value="2.5">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="debt0">Výchozí dluh (%&nbsp;HDP)</label><output id="debt0-out">44&nbsp;%</output></div>
+          <input type="range" id="debt0" min="20" max="90" step="1" value="44">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head"><label for="gdp0">Nominální HDP (mld.&nbsp;Kč)</label><output id="gdp0-out">8&nbsp;400</output></div>
+          <input type="range" id="gdp0" min="6000" max="10000" step="50" value="8400">
+          <p class="ctl-note">Hrubý odhad pro rok 2026 (ČSÚ/MF ČR) — jen pro převod poměrových čísel na absolutní částky, uprav dle aktuálních dat.</p>
+        </div>
+
+        <div class="presets">
+          <button type="button" data-preset="2.9,1.0,2.0,2.5">Dnešní stav</button>
+          <button type="button" data-preset="4.5,1.0,2.0,2.5">Přeceněný dluh 4,5&nbsp;%</button>
+          <button type="button" data-preset="2.9,0,2.0,2.5">Vyrovnané primární saldo</button>
+          <button type="button" data-preset="2.9,1.0,2.0,5.0">Inflační oddlužení</button>
+        </div>
+      </aside>
+
+      <section aria-label="Výsledky">
+        <div class="verdict flat" id="verdict">
+          <span class="verdict-word" id="verdict-word">—</span>
+          <span class="verdict-why">nominální růst <b id="nomg">—</b> vs. potřebný <b id="req">—</b></span>
+        </div>
+
+        <dl class="stats">
+          <div class="stat"><dt>Nominální růst</dt><dd id="stat-nomg">—</dd></div>
+          <div class="stat"><dt>Bod zlomu (g*)</dt><dd id="stat-req">—</dd></div>
+          <div class="stat"><dt>Dluh za 15 let</dt><dd id="stat-d15">—</dd></div>
+          <div class="stat abs"><dt>Dluh dnes, absolutně</dt><dd id="stat-d0-abs">—</dd></div>
+          <div class="stat abs"><dt>Dluh za 15 let, absolutně</dt><dd id="stat-d15-abs">—</dd></div>
+          <div class="stat abs"><dt>Kum. primární saldo, 15&nbsp;let</dt><dd id="stat-cum-abs">—</dd></div>
+        </dl>
+
+        <div class="chart-panel">
+          <div class="legend">
+            <span><span class="sw"></span>Projekce dluhu (%&nbsp;HDP)</span>
+            <span><span class="sw dash"></span>Dnešní úroveň</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart" role="img" aria-label="Čárový graf projekce poměru dluhu k HDP na 15 let podle zvolených parametrů">Projekce poměru dluhu k HDP na 15 let podle zvolených parametrů.</canvas>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <h3>Rozklad meziroční změny — sněhová koule vs. primární saldo</h3>
+          <div class="legend">
+            <span><span class="sw box snowball"></span>Sněhový efekt (i&#8722;g)</span>
+            <span><span class="sw box primary"></span>Primární saldo</span>
+            <span><span class="sw"></span>Čistá změna Δd</span>
+          </div>
+          <div class="chart-box small">
+            <canvas id="decomp" role="img" aria-label="Skládaný sloupcový graf ročního rozkladu změny dluhu na sněhový efekt a primární saldo, s čárou čisté meziroční změny">Roční rozklad změny dluhu na sněhový efekt (rozdíl úroku a růstu) a primární saldo, s čárou čisté meziroční změny.</canvas>
+          </div>
+        </div>
+
+        <details class="theory" id="theory">
+          <summary>Jak to funguje — teorie dluhové dynamiky</summary>
+          <div class="theory-body">
+
+            <div class="tcard">
+              <h4>Rovnice</h4>
+              <p>Poměr veřejného dluhu k&nbsp;HDP se rok od roku vyvíjí podle standardní rekurze veřejných financí:</p>
+              <div class="formula"><span class="k">d</span>ₜ &#8202;=&#8202; <span class="k">d</span>ₜ₋₁&#8202;&#183;&#8202;(1&#8202;+&#8202;<span class="k">i</span>)&#8202;/&#8202;(1&#8202;+&#8202;<span class="k">g</span>)&#8202;+&#8202;<span class="k">ps</span></div>
+              <div class="tgrid">
+                <div class="term"><b>d</b><span>dluh jako podíl HDP (%)</span></div>
+                <div class="term"><b>i</b><span>implicitní nominální úroková sazba — průměrné roční úrokové náklady dělené celkovým dluhem (ne kupónová sazba nových emisí)</span></div>
+                <div class="term"><b>g</b><span>nominální tempo růstu HDP = (1+reálný růst)&#183;(1+inflace)&#8722;1</span></div>
+                <div class="term"><b>ps</b><span>primární saldo jako % HDP — schodek/přebytek státního rozpočtu <em>před</em> úrokovými platbami (kladné číslo = deficit, model počítá s primárním deficitem "pd")</span></div>
+              </div>
+            </div>
+
+            <div class="tcard">
+              <h4>Sněhová koule vs. primární saldo</h4>
+              <p>Rovnici lze přepsat jako meziroční přírůstek, což ukáže dva nezávislé motory změny:</p>
+              <div class="formula">Δ<span class="k">d</span> &#8202;=&#8202; [(<span class="k">i</span>&#8722;<span class="k">g</span>)&#8202;/&#8202;(1+<span class="k">g</span>)]&#8202;&#183;&#8202;<span class="k">d</span>ₜ₋₁ &#8202;+&#8202; <span class="k">ps</span></div>
+              <p><b>Sněhový efekt</b> (první člen) — pokud implicitní úrok <span class="eq-inline">i</span> převyšuje nominální růst <span class="eq-inline">g</span>, dluh se sám nabaluje i bez jediné koruny nového schodku: úrokové náklady rostou rychleji než HDP, ze kterého se poměr počítá. Pokud je naopak <span class="eq-inline">i&nbsp;&lt;&nbsp;g</span>, tento člen dluh <em>snižuje</em> automaticky, a stát si tak může dovolit i mírný primární deficit, aniž by dluh k HDP rostl.</p>
+              <p><b>Primární saldo</b> (druhý člen) — přímý, jednorázový vliv ročního hospodaření státu bez úroků. Je to jediná páka, kterou fiskální politika ovládá bezprostředně; sněhový efekt je dán tržní úrokovou sazbou a tempem růstu ekonomiky, ne rozhodnutím vlády v daném roce.</p>
+              <p>Graf výše rozkládá právě tyto dvě složky pro každý z 15 projektovaných let — modrá výseč je vliv primárního salda, červená sněhový efekt, tenká čára je jejich součet (skutečná meziroční změna).</p>
+            </div>
+
+            <div class="tcard">
+              <h4>Bod zlomu a debata r&#8722;g</h4>
+              <p>Dosazením Δd&#8202;=&#8202;0 do rovnice výše a vyjádřením g dostaneme růst, při kterém se dluh přesně stabilizuje:</p>
+              <div class="formula"><span class="k">g</span>* &#8202;=&#8202; (<span class="k">i</span> + <span class="k">ps</span>/<span class="k">d</span>) &#8202;/&#8202; (1 &#8722; <span class="k">ps</span>/<span class="k">d</span>)</div>
+              <p>Pokud skutečný nominální růst <span class="eq-inline">g</span> překročí <span class="eq-inline">g*</span>, dluh k HDP klesá; pokud je pod ním, roste. Otázka, zda je bezpečná (implicitní) úroková sazba státu <span class="eq-inline">i</span> nižší než tempo růstu ekonomiky <span class="eq-inline">g</span> — tzv. <b>r&#8722;g</b> — je od prezidentského projevu Oliviera Blancharda na výroční konferenci AEA (2019) jedním z hlavních argumentů v debatě o tom, kolik fiskálního prostoru si vyspělé ekonomiky s&nbsp;nízkými sazbami mohou dovolit bez rizika neudržitelné dluhové spirály.</p>
+            </div>
+
+            <div class="tcard">
+              <h4>Meze modelu</h4>
+              <p>Jde o zjednodušenou rekurzi s konstantními parametry, nikoli o prognózu: <b>i</b>, <b>g</b> i <b>ps</b> jsou po celých 15 let fixní, ačkoli se v realitě rok od roku mění (refinancování dluhu za jinou sazbu, hospodářský cyklus, jednorázová fiskální opatření). Model nepočítá se <b>stock-flow adjustmentem</b> (státní záruky, kapitálové injekce do podniků, kurzové vlivy u cizoměnového dluhu) ani s <b>endogenní konsolidací</b> — primární saldo v realitě reaguje na výši dluhu a náladu na trzích, tady je to nezávislý vstupní parametr. Absolutní částky v mld. Kč navíc závisí na odhadu nominálního HDP, který je editovatelným vstupem, ne oficiálním číslem.</p>
+            </div>
+
+          </div>
+        </details>
+
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Zjednodušený model — bez stock-flow adjustmentu a zpětné vazby konsolidace na růst.</span>
+    <span>Zdroje výchozích hodnot: ČSÚ, MF ČR (2026, odhad)</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+  var el = function(id){ return document.getElementById(id); };
+  var fmt = function(v,d){ if(d===undefined)d=1; return v.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d})+' %'; };
+  var fmtCzk = function(v){
+    var abs = Math.abs(v);
+    var sign = v<0 ? '−' : '';
+    return sign + abs.toLocaleString('cs-CZ',{minimumFractionDigits:0,maximumFractionDigits:0})+' mld. Kč';
+  };
+  var ids = ['rate','pd','growth','infl','debt0','gdp0'];
+
+  var css = getComputedStyle(document.documentElement);
+  var NAVY = css.getPropertyValue('--navy').trim();
+  var RED = css.getPropertyValue('--red').trim();
+  var FAINT = css.getPropertyValue('--ink-faint').trim();
+  var LINE = css.getPropertyValue('--line').trim();
+  var monoFont = "'IBM Plex Mono',monospace";
+
+  var gdpSeries = []; // filled each recalc, used by tooltip closures
+
+  var chart = new Chart(el('chart'),{
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'Dluh',data:[],borderColor:NAVY,
+        backgroundColor:function(ctx){
+          var c = ctx.chart.ctx;
+          var area = ctx.chart.chartArea;
+          if(!area) return 'rgba(29,58,95,0.08)';
+          var grad = c.createLinearGradient(0,area.top,0,area.bottom);
+          grad.addColorStop(0,'rgba(29,58,95,0.22)');
+          grad.addColorStop(1,'rgba(29,58,95,0.02)');
+          return grad;
+        },
+        fill:true,borderWidth:2.5,pointRadius:0,pointHitRadius:12,tension:0.2},
+      {label:'Dnes',data:[],borderColor:FAINT,borderDash:[6,4],borderWidth:1.5,pointRadius:0,pointHitRadius:0}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          filter:function(item){return item.datasetIndex===0;},
+          callbacks:{
+            label:function(c){
+              var pct = c.parsed.y.toFixed(1)+' % HDP';
+              var czk = gdpSeries[c.dataIndex]!==undefined ? '≈ '+fmtCzk(gdpSeries[c.dataIndex]*c.parsed.y/100) : '';
+              return czk ? [pct, czk] : pct;
+            }
+          },
+          titleFont:{family:monoFont},
+          bodyFont:{family:monoFont}
+        }
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{color:FAINT,font:{family:monoFont,size:11},autoSkip:false,maxRotation:0,
+           callback:function(v,i){return i%3===0?this.getLabelForValue(v):'';}}},
+        y:{grid:{color:LINE},ticks:{color:FAINT,font:{family:monoFont,size:11},
+           callback:function(v){return v+' %';}}}
+      }
+    }
+  });
+
+  var decomp = new Chart(el('decomp'),{
+    data:{labels:[],datasets:[
+      {type:'bar',label:'Primární saldo',data:[],backgroundColor:NAVY,stack:'s',borderRadius:2,maxBarThickness:26},
+      {type:'bar',label:'Sněhový efekt',data:[],backgroundColor:RED,stack:'s',borderRadius:2,maxBarThickness:26},
+      {type:'line',label:'Čistá změna',data:[],borderColor:'#131c26',borderWidth:1.75,pointRadius:0,pointHitRadius:10,tension:0.15,fill:false}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{label:function(c){return c.dataset.label+': '+(c.parsed.y>=0?'+':'')+c.parsed.y.toFixed(2)+' p.b.';}},
+          titleFont:{family:monoFont},bodyFont:{family:monoFont}
+        }
+      },
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{color:FAINT,font:{family:monoFont,size:10.5},autoSkip:false,maxRotation:0,
+           callback:function(v,i){return i%2===0?this.getLabelForValue(v):'';}}},
+        y:{stacked:true,grid:{color:LINE},ticks:{color:FAINT,font:{family:monoFont,size:11},
+           callback:function(v){return v.toFixed(1)+' p.b.';}}}
+      }
+    }
+  });
+
+  function recalc(){
+    var i = parseFloat(el('rate').value)/100;
+    var pd = parseFloat(el('pd').value)/100;
+    var gr = parseFloat(el('growth').value)/100;
+    var inf = parseFloat(el('infl').value)/100;
+    var d0 = parseFloat(el('debt0').value)/100;
+    var gdp0 = parseFloat(el('gdp0').value);
+
+    el('rate-out').textContent = fmt(i*100);
+    el('pd-out').textContent = fmt(pd*100);
+    el('growth-out').textContent = fmt(gr*100);
+    el('infl-out').textContent = fmt(inf*100);
+    el('debt0-out').textContent = Math.round(d0*100)+' %';
+    el('gdp0-out').textContent = gdp0.toLocaleString('cs-CZ');
+
+    var g = (1+gr)*(1+inf)-1;
+    var gReq = (i + pd/d0)/(1 - pd/d0);
+
+    el('nomg').textContent = fmt(g*100);
+    el('req').textContent = fmt(gReq*100);
+    el('stat-nomg').textContent = fmt(g*100);
+    el('stat-req').textContent = fmt(gReq*100);
+
+    var labels=[],data=[],base=[],snowball=[],primary=[],net=[],gdps=[],d=d0,year0=2026;
+    for(var t=0;t<=15;t++){
+      labels.push(String(year0+t));
+      data.push(d*100);
+      base.push(d0*100);
+      gdps.push(gdp0*Math.pow(1+g,t));
+      d = d*(1+i)/(1+g)+pd;
+    }
+    gdpSeries = gdps;
+
+    // decomposition per year (t=1..15), based on d_{t-1}
+    var dPrev = d0, decompLabels=[];
+    for(var t2=1;t2<=15;t2++){
+      var sbTerm = (i-g)/(1+g)*dPrev*100;
+      var psTerm = pd*100;
+      snowball.push(sbTerm);
+      primary.push(psTerm);
+      net.push(sbTerm+psTerm);
+      decompLabels.push(String(year0+t2));
+      dPrev = dPrev*(1+i)/(1+g)+pd;
+    }
+
+    el('stat-d15').textContent = data[15].toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+    el('stat-d0-abs').textContent = fmtCzk(gdps[0]*data[0]/100);
+    el('stat-d15-abs').textContent = fmtCzk(gdps[15]*data[15]/100);
+
+    var cumPrimary = 0;
+    for(var t3=1;t3<=15;t3++){ cumPrimary += pd*gdps[t3]; }
+    el('stat-cum-abs').textContent = fmtCzk(cumPrimary);
+
+    var v = el('verdict'), w = el('verdict-word');
+    v.classList.remove('down','up','flat');
+    if(g > gReq + 0.001){ v.classList.add('down'); w.textContent='Dluh klesá'; }
+    else if(g < gReq - 0.001){ v.classList.add('up'); w.textContent='Dluh roste'; }
+    else { v.classList.add('flat'); w.textContent='Dluh je stabilní'; }
+
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = data;
+    chart.data.datasets[1].data = base;
+    chart.update('none');
+
+    decomp.data.labels = decompLabels;
+    decomp.data.datasets[0].data = primary;
+    decomp.data.datasets[1].data = snowball;
+    decomp.data.datasets[2].data = net;
+    decomp.update('none');
+  }
+
+  ids.forEach(function(id){ el(id).addEventListener('input',recalc); });
+
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var p = btn.getAttribute('data-preset').split(',');
+      el('rate').value=p[0]; el('pd').value=p[1]; el('growth').value=p[2]; el('infl').value=p[3];
+      recalc();
+    });
+  });
+
+  recalc();
+})();
+</script>
+</body>
+</html>
