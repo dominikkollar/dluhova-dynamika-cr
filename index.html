@@ -151,6 +151,23 @@ input[type=range]:focus-visible{outline:2px solid var(--navy);outline-offset:4px
 .term b{font-family:var(--mono);color:var(--ink);display:block;margin-bottom:2px}
 .term span{font-size:13.5px;color:var(--ink-soft)}
 
+.budget{padding:0 0 8px}
+.budget-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+.budget-table th,.budget-table td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.budget-table th:first-child,.budget-table td:first-child{text-align:left}
+.budget-table thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:500}
+.budget-table tbody td{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.budget-table tbody td:first-child{font-family:'IBM Plex Sans',sans-serif;color:var(--ink-soft)}
+.budget-table tr:last-child td{border-bottom:none}
+.budget-note{font-size:12.5px;color:var(--ink-faint);margin-top:8px}
+.src-list{font-size:12px;color:var(--ink-faint);margin-top:14px;line-height:1.7}
+.src-list a{color:var(--ink-faint)}
+.badge-live{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--navy);background:var(--navy-soft);
+  padding:2px 8px;border-radius:20px;margin-left:8px;vertical-align:middle;
+}
+
 footer{
   margin-top:44px;border-top:1px solid var(--line);padding:22px 0 40px;
   font-size:13px;color:var(--ink-faint);
@@ -171,6 +188,35 @@ footer a{color:var(--ink-soft)}
     <p class="lede">Kalkulačka dluhové dynamiky podle rekurze <span class="eq">d&#8202;=&#8202;d&#183;(1+i)/(1+g)&#8202;+&#8202;ps</span> — poměr dluhu k&nbsp;HDP jako funkce úrokové sazby, primárního salda a&nbsp;nominálního růstu. Výchozí hodnoty odpovídají odhadovanému stavu ČR v&nbsp;roce 2026.</p>
   </div>
 </header>
+
+<div class="wrap">
+  <div class="tcard budget" style="margin-top:28px">
+    <h4>Rozpočet 2026 a výhled 2027–2028<span class="badge-live">Aktuální data</span></h4>
+    <p>Poslanecká sněmovna schválila zákon o státním rozpočtu na rok 2026 se schodkem <b>310&nbsp;mld.&nbsp;Kč</b> (příjmy 2&nbsp;117,8&nbsp;mld. Kč, výdaje 2&nbsp;427,8&nbsp;mld. Kč) — vládní návrh z podzimu 2025 přitom počítal s nižším schodkem 286&nbsp;mld.&nbsp;Kč. Střednědobý výhled Ministerstva financí (srpen 2025) plánuje schodek státního rozpočtu <b>261&nbsp;mld.&nbsp;Kč v roce 2027</b> a <b>271&nbsp;mld.&nbsp;Kč v roce 2028</b> — postupný, ale pomalý pokles v absolutních číslech, který díky růstu jmenovatele (HDP) znamená rychlejší pokles v poměru k HDP.</p>
+
+    <table class="budget-table">
+      <thead><tr><th>Rok</th><th>Příjmy (mld. Kč)</th><th>Výdaje (mld. Kč)</th><th>Schodek (mld. Kč)</th><th>Schodek (%&nbsp;HDP)</th></tr></thead>
+      <tbody>
+        <tr><td>2026 — schváleno</td><td>2&nbsp;117,8</td><td>2&nbsp;427,8</td><td>310,0</td><td>3,4&nbsp;%</td></tr>
+        <tr><td>2027 — výhled MF ČR</td><td>—</td><td>—</td><td>261,0</td><td>2,7&nbsp;%</td></tr>
+        <tr><td>2028 — výhled MF ČR</td><td>—</td><td>—</td><td>271,0</td><td>≈2,6&nbsp;%*</td></tr>
+      </tbody>
+    </table>
+    <p class="budget-note">* Schodek 2028 přepočten na % HDP odhadem (MF ČR pro tento rok nezveřejnilo přesnou nominální prognózu HDP v použitých zdrojích); 2026 a 2027 počítáno z nominálního HDP 8&nbsp;988, resp. 9&nbsp;537 mld. Kč dle makroekonomické predikce MF ČR z dubna 2026.</p>
+
+    <p>Čísla státního rozpočtu jsou <b>hotovostní saldo ústřední vlády</b>, ne totéž co maastrichtský deficit celého sektoru veřejných institucí (ESA2010, zahrnuje i kraje, obce a zdravotní pojišťovny). Ten byl v roce 2024 −2,0&nbsp;% HDP a pro 2025–2026 se odhaduje na podobné úrovni, těsně pod 2&nbsp;% HDP. Zákon o rozpočtové odpovědnosti stanovuje klesající strukturální cíle: <b>1,75&nbsp;% HDP</b> pro 2026, <b>1,25&nbsp;% HDP</b> pro 2027 a <b>1&nbsp;% HDP</b> pro 2028. Dluh sektoru veřejných institucí má podle odhadu MF ČR dosáhnout ke konci 2026 <b>45,3&nbsp;% HDP</b> — velmi blízko výchozí hodnotě kalkulačky (44&nbsp;%).</p>
+
+    <p>Výdaje na obsluhu státního dluhu (úroky) v roce 2026 činí <b>110&nbsp;mld.&nbsp;Kč</b> (2025: 98,1&nbsp;mld. Kč). Odečtením od celkového schodku vychází <b>primární schodek státního rozpočtu 2026 ≈ 200&nbsp;mld. Kč</b> (≈ 2,2&nbsp;% HDP) a implicitní úroková sazba z dluhu ≈ 110 / ~3&nbsp;800&nbsp;mld. Kč dluhu ≈ <b>2,9&nbsp;%</b> — prakticky totožná s výchozí hodnotou posuvníku vlevo. Nový preset <span class="eq-inline">„Rozpočet 2026 (schváleno)"</span> tato reálná čísla rovnou nastaví.</p>
+
+    <p class="src-list">
+      Zdroje: <a href="https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/snemovna-schvalila-zakon-o-statnim-rozpoctu-2026-63269" target="_blank" rel="noopener">MF ČR — Sněmovna schválila zákon o státním rozpočtu na rok 2026</a> ·
+      <a href="https://mf.gov.cz/assets/attachments/2025-08-31_SR-2026-E-01-SDV-2027-2028-Textova-cast.pdf" target="_blank" rel="noopener">MF ČR — Střednědobý výhled státního rozpočtu 2027–2028</a> ·
+      <a href="https://mf.gov.cz/assets/attachments/2025-11-06_Fiskalni-vyhled-CR-listopad-2025.pdf" target="_blank" rel="noopener">MF ČR — Fiskální výhled ČR, listopad 2025</a> ·
+      <a href="https://mf.gov.cz/cs/rozpoctova-politika/makroekonomika/makroekonomicka-predikce/2026/makroekonomicka-predikce-duben-2026-63634" target="_blank" rel="noopener">MF ČR — Makroekonomická predikce, duben 2026</a> ·
+      <a href="https://www.fintag.cz/2025/09/30/vlada-schvalila-rozpocet-2026-uroky-z-dluhu-jsou-110-miliard-korun/" target="_blank" rel="noopener">fintag.cz — úroky z dluhu 110 mld. Kč</a>
+    </p>
+  </div>
+</div>
 
 <main>
   <div class="wrap">
@@ -205,13 +251,14 @@ footer a{color:var(--ink-soft)}
         </div>
 
         <div class="ctl">
-          <div class="ctl-head"><label for="gdp0">Nominální HDP (mld.&nbsp;Kč)</label><output id="gdp0-out">8&nbsp;400</output></div>
-          <input type="range" id="gdp0" min="6000" max="10000" step="50" value="8400">
-          <p class="ctl-note">Hrubý odhad pro rok 2026 (ČSÚ/MF ČR) — jen pro převod poměrových čísel na absolutní částky, uprav dle aktuálních dat.</p>
+          <div class="ctl-head"><label for="gdp0">Nominální HDP (mld.&nbsp;Kč)</label><output id="gdp0-out">8&nbsp;988</output></div>
+          <input type="range" id="gdp0" min="6000" max="10000" step="50" value="8988">
+          <p class="ctl-note">Prognóza MF ČR pro rok 2026 (makroekonomická predikce, duben 2026) — jen pro převod poměrových čísel na absolutní částky, uprav dle aktuálních dat.</p>
         </div>
 
         <div class="presets">
           <button type="button" data-preset="2.9,1.0,2.0,2.5">Dnešní stav</button>
+          <button type="button" data-preset="2.9,2.2,2.1,2.9" data-gdp="8988">Rozpočet 2026 (schváleno)</button>
           <button type="button" data-preset="4.5,1.0,2.0,2.5">Přeceněný dluh 4,5&nbsp;%</button>
           <button type="button" data-preset="2.9,0,2.0,2.5">Vyrovnané primární saldo</button>
           <button type="button" data-preset="2.9,1.0,2.0,5.0">Inflační oddlužení</button>
@@ -474,6 +521,8 @@ footer a{color:var(--ink-soft)}
     btn.addEventListener('click',function(){
       var p = btn.getAttribute('data-preset').split(',');
       el('rate').value=p[0]; el('pd').value=p[1]; el('growth').value=p[2]; el('infl').value=p[3];
+      var gdp = btn.getAttribute('data-gdp');
+      if(gdp){ el('gdp0').value = gdp; }
       recalc();
     });
   });

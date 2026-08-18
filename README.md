@@ -21,6 +21,7 @@ kde `d` je dluh jako podíl HDP, `i` implicitní úroková sazba z dluhu, `g` no
 - **rozklad meziroční změny** na dva nezávislé motory — *sněhový efekt* (rozdíl úroku a růstu) vs. *primární saldo* (skládaný sloupcový graf s čárou čisté změny)
 - **absolutní čísla** v mld. Kč (dluh dnes, dluh za 15 let, kumulativní primární saldo za 15 let) — vedle poměrových procent, po zadání odhadu nominálního HDP
 - vestavěná **teorie** (rozbalovací sekce): odvození rovnice, sněhová koule vs. primární saldo, bod zlomu a debata r−g (Blanchard, AEA 2019), meze modelu
+- panel **Rozpočet 2026 a výhled 2027–2028** se sourcovanými čísly MF ČR: schválený schodek státního rozpočtu (310 mld. Kč), střednědobý výhled na 2027–2028, maastrichtský deficit sektoru veřejných institucí a strukturální cíle podle zákona o rozpočtové odpovědnosti, dluh k HDP a úrokové výdaje — plus preset „Rozpočet 2026 (schváleno)", který tato reálná čísla rovnou nahraje do kalkulačky
 
 Čtyři přednastavené scénáře (dnešní stav, přeceněný dluh, vyrovnané primární saldo, inflační oddlužení) demonstrují typické debaty o fiskálním prostoru na jedno kliknutí.
 
